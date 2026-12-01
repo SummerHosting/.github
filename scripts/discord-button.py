@@ -28,15 +28,11 @@ def word(n: int) -> str:
 
 
 def number(n: int) -> str:
-    # pl-PL groups thousands only from five digits, with a no-break space (Intl.NumberFormat)
-    s = str(n)
-    if len(s) < 5:
-        return s
-    groups = []
-    while s:
-        groups.insert(0, s[-3:])
-        s = s[:-3]
-    return " ".join(groups)
+    # compact, from the nearest hundred: 900, 1k, 1.7k, 12.3k
+    if n < 1000:
+        return str(n)
+    whole, tenth = divmod(n // 100, 10)
+    return f"{whole}.{tenth}k" if tenth else f"{whole}k"
 
 
 def draw(n: int, mode: str) -> str:
@@ -44,9 +40,6 @@ def draw(n: int, mode: str) -> str:
     x = KIT["count_x"]
     parts = []
     for ch in number(n):
-        if ch == " ":
-            x += KIT["space"] * 0.6
-            continue
         g = KIT["glyphs"][ch]
         parts.append(f'<path transform="translate({x:.2f} 0)" fill="{t["muted"]}" d="{g["d"]}"/>')
         x += g["w"]
